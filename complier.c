@@ -19,7 +19,7 @@ typedef enum{
     PREC_OR, //or
     PREC_AND, // and
     PREC_EQUALITY, // == !=
-    PREC_CPMPARISON, // < > <= >=
+    PREC_COMPARISON, // < > <= >=
     PREC_TERM, // + -
     PREC_FACTOR, //* / 
     PREC_UNARY, //! -
@@ -110,12 +110,12 @@ static void binary(){
     ParseRule *rule = getRule(operatorType);
     parsePrecedence((Precedence)(rule->precedence + 1));
     switch(operatorType){
-        case TOKEN_BANG_EQUAL : emitByte(OP_EQUAL, OP_NOT); break;
+        case TOKEN_BANG_EQUAL : emitBytes(OP_EQUAL, OP_NOT); break;
         case TOKEN_EQUAL_EQUAL : emitByte(OP_EQUAL); break;
         case TOKEN_GREATER : emitByte(OP_GREATER); break;
-        case TOKEN_GREATER_EQUAL : emitByte(OP_LESS, OP_NOT); break;
+        case TOKEN_GREATER_EQUAL : emitBytes(OP_LESS, OP_NOT); break;
         case TOKEN_LESS : emitByte(OP_LESS); break;
-        case TOKEN_LESS_EQUAL : emitByte(OP_GREATER, OP_NOT); break;
+        case TOKEN_LESS_EQUAL : emitBytes(OP_GREATER, OP_NOT); break;
         case TOKEN_PLUS : emitByte(OP_ADD); break;
         case TOKEN_MINUS : emitByte(OP_SUBTRACT); break;
         case TOKEN_STAR : emitByte(OP_MULTIPLY); break;
@@ -141,6 +141,10 @@ static void grouping(){
 static void number(){
     double value = strtod(parser.previous.start, NULL);;
     emitConstant(NUMBER_VAL(value));
+}
+static void string(){
+    emitConstant(OBJ_VAL(copyString(parser.previous.start + 1,
+                                    parser.previous.length - 2)));
 }
 static void unary(){
     TokenType operatorType = parser.previous.type;
@@ -172,7 +176,7 @@ ParseRule rules[] = {
   [TOKEN_LESS]          = {NULL,     binary, PREC_COMPARISON},
   [TOKEN_LESS_EQUAL]    = {NULL,     binary, PREC_COMPARISON},
   [TOKEN_IDENTIFIER]    = {NULL,     NULL,   PREC_NONE},
-  [TOKEN_STRING]        = {NULL,     NULL,   PREC_NONE},
+  [TOKEN_STRING]        = {string,   NULL,   PREC_NONE},
   [TOKEN_NUMBER]        = {number,   NULL,   PREC_NONE},
   [TOKEN_AND]           = {NULL,     NULL,   PREC_NONE},
   [TOKEN_CLASS]         = {NULL,     NULL,   PREC_NONE},
