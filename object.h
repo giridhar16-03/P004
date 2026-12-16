@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "value.h"
+#include "chunk.h"
 
 #define OBJ_TYPE(value)  (AS_OBJ(value)->type)
 
@@ -18,6 +19,13 @@ struct Obj {
     ObjType type;
     struct Obj *next;
 };
+typedef struct {
+    Obj obj;
+    int arity;
+    Chunk chunk;
+    ObjString *name;
+} ObjFunction;
+
 struct ObjString{
     Obj obj;
     int length;
